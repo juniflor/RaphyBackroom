@@ -115,47 +115,49 @@ def write_glb(path, roots):
 
 # ================= MONSTER =================
 def monster():
-    mat('skin', 0x5a4a42, .55); mat('flesh', 0x2a1c1c, .7); mat('Face', 0xffffff, .6)
-    roots = []
-    ab = Node('Abdomen', (0, 1.35, 0)); ab.add('flesh', ellipsoid((0, 0, 0), (.24, .5, .17))); roots.append(ab)
-    ch = Node('Chest', (0, 2.0, 0)); ch.add('flesh', ellipsoid((0, 0, 0), (.3, .65, .2), 36, 24))
-    for k in range(5):  # rib bands + collarbones
-        y = .4 - k * .15; s = math.sqrt(max(0.05, 1 - (y / .65) ** 2))
-        ch.add('flesh', ellipsoid((0, y, .01), (.3 * s + .012, .018, .2 * s + .012), 28, 6))
-    for sx in (-1, 1): ch.add('flesh', tube((0, .52, .13), (sx * .3, .5, .04), .02, .018, 8))
-    roots.append(ch)
-    nk = Node('Neck', (0, 2.65, 0)); nk.add('skin', tube((0, -.25, 0), (0, .25, 0), .07, .055, 16))
-    for sx in (-1, 1): nk.add('skin', tube((sx * .04, -.22, .04), (sx * .03, .2, .045), .014, .012, 8))
-    roots.append(nk)
-    hd = Node('Head', (0, 3.0, 0)); hd.add('skin', ellipsoid((0, 0, 0), (.3, .38, .3), 40, 28))
-    hd.add('skin', ellipsoid((0, -.3, .06), (.2, .13, .2), 24, 14))
-    for sx in (-1, 1): hd.add('skin', ellipsoid((sx * .3, 0, -.02), (.035, .1, .06), 12, 10))
-    hd.child(Node('Face')).add('Face', ellipsoid((0, 0, 0), (.3 * 1.012, .38 * 1.012, .3 * 1.012), 40, 30, (math.pi / 2 - .8, math.pi / 2 + .8), (math.pi / 2 - .95, math.pi / 2 + .95)))
+    """Obese hulking creature: huge belly with skin rolls, thick limbs, clawed hands, small head tilted back."""
+    mat('skin', 0x7d7f74, .75); mat('flesh', 0x6a6a60, .8); mat('Face', 0xffffff, .6); mat('cloth', 0x8a8c94, .9)
+    rs = np.random.RandomState(3); roots = []
+    ab = Node('Abdomen', (0, 1.5, 0))
+    ab.add('skin', ellipsoid((0, 0, .1), (1.0, .85, .85), 48, 32)); ab.add('skin', ellipsoid((0, -.5, .3), (.9, .55, .7), 40, 24))
+    for k in range(4):
+        y = .3 - k * .28; s = math.sqrt(max(.1, 1 - (y / .85) ** 2)); ab.add('flesh', ellipsoid((0, y, .12), (1.0 * s + .03, .07, .85 * s + .03), 40, 8))
+    ab.add('cloth', ellipsoid((0, -.85, .35), (.75, .22, .6), 32, 12)); ab.add('cloth', ellipsoid((.55, .85, .25), (.45, .12, .35), 24, 10))
+    for x in (-.4, -.1, .2, .5): ab.add('cloth', pathtube([(x, -.9, .75), (x * 1.05, -1.05, .82), (x * 1.1, -1.2, .8)], [.06, .05, .02], 8))
+    roots.append(ab)
+    ch = Node('Chest', (0, 2.05, .05)); ch.add('skin', ellipsoid((0, 0, 0), (.85, .5, .62), 40, 28)); roots.append(ch)
+    nk = Node('Neck', (0, 2.45, .1)); nk.add('skin', ellipsoid((0, 0, 0), (.4, .22, .38), 24, 14)); roots.append(nk)
+    hd = Node('Head', (0, 2.75, .18), (-.2, 0, 0)); hd.add('skin', ellipsoid((0, 0, 0), (.4, .42, .4), 44, 30))
+    for sx in (-1, 1): hd.add('skin', ellipsoid((sx * .24, -.28, .12), (.2, .2, .2), 20, 14)); hd.add('skin', ellipsoid((sx * .4, 0, 0), (.05, .12, .08), 12, 10))
+    hd.add('skin', ellipsoid((0, -.4, .15), (.26, .16, .24), 20, 12)); hd.add('skin', ellipsoid((0, .2, .3), (.34, .07, .16), 20, 10))
+    for _ in range(10):
+        a, b = rs.uniform(0, 6.28), rs.uniform(.6, 2.2); hd.add('skin', ellipsoid((.4 * math.sin(b) * math.cos(a), .42 * math.cos(b), -.4 * abs(math.sin(b) * math.sin(a))), (.04, .04, .04), 8, 6))
+    for x in (-.25, -.12, 0, .12, .25): hd.add('skin', pathtube([(x, .3, -.3), (x * 1.2, -.2, -.45), (x * 1.3, -.75, -.4)], [.05, .04, .015], 8))
+    hd.child(Node('Face')).add('Face', ellipsoid((0, 0, 0), (.4 * 1.012, .42 * 1.012, .4 * 1.012), 40, 30, (math.pi / 2 - .8, math.pi / 2 + .8), (math.pi / 2 - .95, math.pi / 2 + .95)))
     roots.append(hd)
-    for side, nm in ((-1, 'L'), (1, 'R')):  # arms: shoulder, elbow, long fingers
-        arm = Node('Arm' + nm, (side * .45, 2.45, 0)); arm.add('skin', ball((0, 0, 0), .12)); arm.add('skin', tube((0, 0, 0), (0, -.95, 0), .1, .075, 18))
-        fa = arm.child(Node('Forearm' + nm, (0, -.95, 0))); fa.add('skin', ball((0, 0, 0), .085)); fa.add('skin', tube((0, 0, 0), (0, -.9, 0), .075, .05, 18))
-        fa.add('skin', ellipsoid((0, -.97, 0), (.07, .09, .03), 20, 12))
-        for k, (x, L) in enumerate(((-.055, .21), (-.02, .24), (.015, .23), (.05, .2))):
-            pts = [A([x, -1.03, 0.])]
-            for l, a in zip((L, L * .85, L * .65), (.12, .5, .9)): pts.append(pts[-1] + A([0, -math.cos(a), math.sin(a)]) * l)
-            fa.add('skin', pathtube(pts, [.02, .017, .013, .009], 10)); fa.add('skin', ball(pts[-1], .011))
-        th = [A([-side * .07, -.94, .01])]
-        for l in (.16, .13, .1): th.append(th[-1] + nz(A([-side * .5, -.75, .35])) * l)
-        fa.add('skin', pathtube(th, [.022, .018, .013, .01], 10))
+    for side, nm in ((-1, 'L'), (1, 'R')):
+        arm = Node('Arm' + nm, (side * 1.0, 2.2, 0), (0, 0, side * .45)); arm.add('skin', ball((0, 0, 0), .3)); arm.add('skin', tube((0, 0, 0), (0, -.75, .04), .26, .2, 20)); arm.add('skin', ellipsoid((0, -.35, .03), (.27, .4, .25), 24, 16))
+        fa = arm.child(Node('Forearm' + nm, (0, -.75, .04))); fa.add('skin', ball((0, 0, 0), .2)); fa.add('skin', tube((0, 0, 0), (0, -.7, .05), .2, .14, 18)); fa.add('skin', ellipsoid((0, -.3, .02), (.2, .34, .2), 20, 14))
+        fa.add('skin', ellipsoid((0, -.8, .06), (.15, .14, .07), 20, 12))
+        for k, x in enumerate((-.1, -.05, 0, .05, .1)):
+            pts = [A([x, -.9, .06])]; ang = (.1, .5, .9)
+            for l, a in zip((.14, .12, .1), ang): pts.append(pts[-1] + A([0, -math.cos(a), math.sin(a)]) * l)
+            fa.add('skin', pathtube(pts, [.035, .03, .025, .014], 10)); fa.add('skin', tube(pts[-1], pts[-1] + A([0, -.4, .9]) * .1, .014, .002, 6))
         roots.append(arm)
-    for side, nm in ((-1, 'L'), (1, 'R')):  # legs
-        lg = Node('Leg' + nm, (side * .18, 1.3, 0)); lg.add('skin', ball((0, 0, 0), .15)); lg.add('skin', tube((0, 0, 0), (0, -.7, 0), .13, .09, 18))
-        sh = lg.child(Node('Shin' + nm, (0, -.7, 0))); sh.add('skin', ball((0, 0, 0), .09)); sh.add('skin', tube((0, 0, 0), (0, -.66, 0), .085, .05, 16))
-        sh.add('skin', ellipsoid((0, -.7, .1), (.08, .05, .19), 18, 10)); roots.append(lg)
+    for side, nm in ((-1, 'L'), (1, 'R')):
+        lg = Node('Leg' + nm, (side * .5, 1.15, 0)); lg.add('skin', ball((0, 0, 0), .4)); lg.add('skin', tube((0, 0, 0), (0, -.6, 0), .42, .34, 20)); lg.add('skin', ellipsoid((0, -.28, .02), (.52, .5, .5), 28, 18))
+        sh = lg.child(Node('Shin' + nm, (0, -.6, 0))); sh.add('skin', ball((0, 0, 0), .3)); sh.add('skin', tube((0, 0, 0), (0, -.5, 0), .32, .2, 18)); sh.add('skin', ellipsoid((0, -.22, 0), (.34, .3, .34), 20, 14))
+        sh.add('skin', ellipsoid((0, -.52, .14), (.22, .1, .34), 22, 12))
+        for x in (-.14, -.07, 0, .07, .14): sh.add('skin', ball((x, -.52, .45), .045))
+        roots.append(lg)
     sp = Node('Spider')
     for i in range(8):
         ry = (1 if i < 4 else -1) * (.35 + (i % 4) * .5) + (0 if i < 4 else math.pi)
-        leg = sp.child(Node('SpiderLeg%d' % i, (0, 1.3, 0), (0, ry, 0)))
-        leg.add('skin', tube((0, .1, .1), (0, 1.1, 1.4), .09, .06, 12)); leg.add('skin', ball((0, 1.1, 1.4), .09))
-        kn = leg.child(Node('SpiderKnee%d' % i, (0, 1.1, 1.4))); kn.add('skin', tube((0, 0, 0), (0, -2.4, .9), .06, .018, 10))
+        leg = sp.child(Node('SpiderLeg%d' % i, (0, 1.5, 0), (0, ry, 0)))
+        leg.add('skin', tube((0, .2, .5), (0, 1.0, 1.9), .16, .1, 14)); leg.add('skin', ball((0, 1.0, 1.9), .13))
+        kn = leg.child(Node('SpiderKnee%d' % i, (0, 1.0, 1.9))); kn.add('skin', tube((0, 0, 0), (0, -2.5, 1.0), .1, .025, 12))
     roots.append(sp)
-    sa = Node('SpiderAbdomen', (0, 1.0, -.9)); sa.add('flesh', ellipsoid((0, 0, 0), (.5, .45, .8), 32, 20)); roots.append(sa)
+    sa = Node('SpiderAbdomen', (0, 1.3, -1.2)); sa.add('flesh', ellipsoid((0, 0, 0), (.9, .75, 1.2), 40, 26)); roots.append(sa)
     write_glb('models/monster.glb', roots)
 
 # ================= ITEMS =================
