@@ -158,7 +158,7 @@ function setState(s,t){M.state=s;M.t=t||0}
 function blocked(x,z,r){const cx=Math.floor(x/CH),cz=Math.floor(z/CH);for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const c=chunks.get(keyOf(cx+a,cz+b));if(c)for(const w of c.walls)if(x>w.x0-r&&x<w.x1+r&&z>w.z0-r&&z<w.z1+r)return true}return false}
 function step(e,dx,dz,sp,dt){const base=Math.atan2(dx,dz);let ang=base;
   for(const o of[0,.5,-.5,1,-1,1.6,-1.6,2.4]){const a=base+o*e.side;if(!blocked(e.x+Math.sin(a)*2.2,e.z+Math.cos(a)*2.2,.8)){ang=a;break}}
-  if(Math.random()<.004)e.side=-e.side;e.x+=Math.sin(ang)*sp*dt;e.z+=Math.cos(ang)*sp*dt;collide(e,.9);e.g.rotation.y=base}
+  if(Math.random()<.004)e.side=-e.side;e.x+=Math.sin(ang)*sp*dt;e.z+=Math.cos(ang)*sp*dt;collide(e,1.1);e.g.rotation.y=base}
 function howl(){[110,165,185,277].forEach(f=>tone(f,f*.8,1.2,'sawtooth',.1));tone(300,900,.5,'sawtooth',.35);setTimeout(()=>tone(900,200,1.2,'sawtooth',.35),400)}
 function notice(){setState('chase');M.sp=3;howl();if(hid)hid.seen=true}
 function monUpdate(dt){
@@ -184,7 +184,7 @@ function monUpdate(dt){
   const sw=Math.sin(clock*(3+aggr*1.5))*.6;legL.rotation.x=sw;legR.rotation.x=-sw;armL.rotation.x=st?-2.6:-sw;armR.rotation.x=st?-2.6:sw;armL.lo.rotation.x=armR.lo.rotation.x=st?-1.2:-.5+sw*.4;legL.lo.rotation.x=Math.max(0,-sw)*1.2;legR.lo.rotation.x=Math.max(0,sw)*1.2;
   mon.scale.set(1+.1*m,1-.18*m,1+.1*m);torso.rotation.x=.3*m;head.position.set(0,3-.3*m,.35*m);
   spl.forEach((p,k)=>{p.scale.setScalar(Math.max(.001,Math.min(1,m*2-k)));p.children[1].rotation.z=Math.sin(clock*8+k)*.25*(M.state==='chase'?1:.3)});
-  if(mg){mg.ArmL.rotation.x=armL.rotation.x;mg.ArmR.rotation.x=armR.rotation.x;mg.ForearmL.rotation.x=armL.lo.rotation.x;mg.ForearmR.rotation.x=armR.lo.rotation.x;mg.LegL.rotation.x=legL.rotation.x;mg.LegR.rotation.x=legR.rotation.x;mg.ShinL.rotation.x=legL.lo.rotation.x;mg.ShinR.rotation.x=legR.lo.rotation.x;mg.Chest.rotation.x=.3*m;mg.Head.position.set(0,3-.3*m,.35*m);mg.Face.material=st?darkMat:faceMat;mg.Spider.visible=m>.2;mg.SpiderAbdomen.visible=m>1.5;for(let i=0;i<8;i++){mg['SpiderLeg'+i].scale.setScalar(Math.max(.001,Math.min(1,m*2-i)));mg['SpiderKnee'+i].rotation.z=Math.sin(clock*8+i)*.25*(M.state==='chase'?1:.3)}}
+  if(mg){mg.ArmL.rotation.x=armL.rotation.x;mg.ArmR.rotation.x=armR.rotation.x;mg.ForearmL.rotation.x=armL.lo.rotation.x;mg.ForearmR.rotation.x=armR.lo.rotation.x;mg.LegL.rotation.x=legL.rotation.x;mg.LegR.rotation.x=legR.rotation.x;mg.ShinL.rotation.x=legL.lo.rotation.x;mg.ShinR.rotation.x=legR.lo.rotation.x;mg.Chest.rotation.x=.3*m;mg.Head.position.set(0,mg.hy-.3*m,mg.hz+.35*m);mg.Face.material=st?darkMat:faceMat;mg.Spider.visible=m>.2;mg.SpiderAbdomen.visible=m>1.5;for(let i=0;i<8;i++){mg['SpiderLeg'+i].scale.setScalar(Math.max(.001,Math.min(1,m*2-i)));mg['SpiderKnee'+i].rotation.z=Math.sin(clock*8+i)*.25*(M.state==='chase'?1:.3)}}
   mon.position.set(M.x+(st?Math.sin(clock*60)*.04:0),0,M.z)}
 function summon(){const a=Math.random()*6.28;B.x=P.x+Math.cos(a)*22;B.z=P.z+Math.sin(a)*22;B.on=true;B.t=30;B.g.visible=true;tone(120,60,1.5,'sawtooth',.4);msg('He summoned his boyfriend!',3000)}
 function extra(dt){hideAnim(dt);audioDyn(dt);if(hunt>0&&(hunt-=dt)<=0){M.x=P.x+22;M.z=P.z;collide(M,.9);setState('chase');M.sp=5;howl();msg('He found you on this floor!',3000)}
@@ -242,8 +242,9 @@ function ctex(f){const c=document.createElement('canvas');c.width=c.height=256;c
 const fillc=(g,c)=>{g.fillStyle=c;g.fillRect(0,0,256,256)},spk=(g,c,n,sz,a)=>{g.fillStyle=c;g.globalAlpha=a;for(let i=0;i<n;i++)g.fillRect(Math.random()*256,Math.random()*256,Math.random()*sz+1,Math.random()*sz+1);g.globalAlpha=1};
 const grain=(g,a,b)=>{fillc(g,a);g.strokeStyle=b;g.globalAlpha=.3;for(let i=0;i<50;i++){g.lineWidth=1+Math.random()*2;const y=Math.random()*256;g.beginPath();g.moveTo(0,y);g.bezierCurveTo(80,y+9*Math.random(),170,y-9*Math.random(),256,y+4);g.stroke()}g.globalAlpha=1};
 const PAINT={
- skin:g=>{fillc(g,'#d6c8be');spk(g,'#8a766c',500,10,.2);g.strokeStyle='#7a3a3a';g.globalAlpha=.4;for(let i=0;i<14;i++){g.beginPath();g.moveTo(Math.random()*256,Math.random()*256);g.bezierCurveTo(Math.random()*256,Math.random()*256,Math.random()*256,Math.random()*256,Math.random()*256,Math.random()*256);g.stroke()}g.globalAlpha=1},
- flesh:g=>{fillc(g,'#c8b4b4');spk(g,'#5a3030',600,8,.25)},
+ skin:g=>{fillc(g,'#a9aba0');spk(g,'#5a5c52',900,12,.18);spk(g,'#c8cabd',500,8,.15);g.strokeStyle='#33352e';g.lineWidth=1.2;g.globalAlpha=.55;for(let i=0;i<70;i++){let x=Math.random()*256,y=Math.random()*256;g.beginPath();g.moveTo(x,y);for(let k=0;k<5;k++){x+=(Math.random()-.5)*34;y+=(Math.random()-.5)*34;g.lineTo(x,y)}g.stroke()}g.globalAlpha=1},
+ flesh:g=>{fillc(g,'#9c9e92');spk(g,'#44463e',900,14,.22);g.strokeStyle='#2a2c26';g.globalAlpha=.5;for(let i=0;i<40;i++){let x=Math.random()*256,y=Math.random()*256;g.beginPath();g.moveTo(x,y);for(let k=0;k<4;k++){x+=(Math.random()-.5)*40;y+=(Math.random()-.5)*40;g.lineTo(x,y)}g.stroke()}g.globalAlpha=1},
+ cloth:g=>{fillc(g,'#b8bac2');g.strokeStyle='#8a8c94';g.globalAlpha=.5;for(let i=0;i<256;i+=4){g.beginPath();g.moveTo(i,0);g.lineTo(i,256);g.moveTo(0,i);g.lineTo(256,i);g.stroke()}g.globalAlpha=1;spk(g,'#4a4a3a',300,14,.25)},
  wood:g=>grain(g,'#e0c8a0','#6a4a28'),wood_dark:g=>grain(g,'#c8a878','#3a2410'),crate_wood:g=>grain(g,'#e0c8a0','#5a3c1c'),crate_dark:g=>grain(g,'#b89868','#2a1a0a'),trim:g=>grain(g,'#f0ead0','#a09870'),
  locker_metal:g=>{fillc(g,'#d8dde2');spk(g,'#7a4a2a',200,6,.25);spk(g,'#ffffff',300,3,.3)},locker_dark:g=>{fillc(g,'#cfd5da');spk(g,'#5a3a22',160,6,.25)},
  barrel_metal:g=>{fillc(g,'#d8d8d0');spk(g,'#8a4a1a',500,18,.3);spk(g,'#3a2210',200,10,.3)},
@@ -270,7 +271,7 @@ if(THREE.GLTFLoader){const L=new THREE.GLTFLoader();let left=3;const done=()=>{i
   L.load('models/items.glb',g=>{applyTex(g.scene);g.scene.children.forEach(o=>ITM[o.name]=o);
     EL.forEach((e,i)=>{const o=ITM[['ipad','computer','iphone','vr'][i]];if(o){e.m.material.visible=false;e.m.scale.set(1,1,1);e.m.children.forEach(c=>c.visible=false);const c=o.clone(true);c.scale.setScalar(1.3);e.m.add(c)}});done()},undefined,done);
   L.load('models/monster.glb',g=>{const m=g.scene;applyTex(m);[head,nk,torso,abd,armL,armR,legL,legR,abdS,...spl].forEach(o=>o.visible=false);
-    m.traverse(o=>{if(o.isMesh){o.castShadow=true;if(o.material.name==='Face')o.material=faceMat}});mon.add(m);mg={};m.traverse(o=>{if(o.name)mg[o.name]=o});done()},undefined,done)}
+    m.traverse(o=>{if(o.isMesh){o.castShadow=true;if(o.material.name==='Face')o.material=faceMat}});mon.add(m);mg={};m.traverse(o=>{if(o.name)mg[o.name]=o});mon.children.forEach(o=>{if(o.material===eyeM)o.visible=false});mg.hy=mg.Head.position.y;mg.hz=mg.Head.position.z;[-.14,.14].forEach(x=>{const e=new THREE.Mesh(new THREE.SphereGeometry(.055,10,10),eyeM);e.position.set(x,.1,.37);mg.Head.add(e)});eyeL.position.set(0,mg.hy,.9);done()},undefined,done)}
 /* ---------- items / audio / HUD ---------- */
 let AC;function audioInit(){AC=new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type='sawtooth';o.frequency.value=48;g.gain.value=.03;o.connect(g).connect(AC.destination);o.start();musicInit()}
 function tone(f0,f1,dur,type,vol){if(!AC)return;const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(AC.destination);o.start();o.stop(t+dur)}
